@@ -10,7 +10,7 @@ COPY src src
 COPY web web
 COPY migrations migrations
 
-RUN bun compile src/index.ts --asset migrations --asset web/404.html --outfile /server
+RUN bun compile src/index.ts --minify --asset migrations --asset web/404.html --outfile /server
 
 FROM debian:bookworm-slim
 RUN apt-get update \
