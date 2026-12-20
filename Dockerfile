@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.4-slim
+FROM oven/bun:1.5.0-slim AS build
 
 WORKDIR /app
 ENV NODE_ENV=production
@@ -10,8 +10,16 @@ COPY src src
 COPY web web
 COPY migrations migrations
 
-USER bun
+RUN bun compile src/index.ts --asset migrations --asset web/404.html --outfile /server
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates wget \
+    && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production
+COPY --from=build /server /server
+USER 1000
 EXPOSE 3500
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
-  CMD ["bun", "-e", "const r = await fetch('http://localhost:3500/api/health'); process.exit(r.ok ? 0 : 1)"]
-CMD ["bun", "src/index.ts"]
+  CMD ["wget", "-qO-", "http://127.0.0.1:3500/api/health"]
+CMD ["/server"]

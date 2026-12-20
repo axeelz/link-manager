@@ -166,6 +166,7 @@ export const app = new Elysia()
         "/links/:id/visits",
         async ({ params: { id } }) => {
           const day = sql<number>`${visits.createdAt} / 86400`; // days since epoch, UTC
+          const startOfWindow = sql`(unixepoch() / 86400 - 29) * 86400`; // midnight UTC 29 days ago
           const [recent, daily] = await Promise.all([
             db
               .select({
@@ -184,8 +185,7 @@ export const app = new Elysia()
             db
               .select({ day, count: count() })
               .from(visits)
-              // Today and the 29 days before, the days the admin chart shows
-              .where(and(eq(visits.linkId, id), gte(day, sql`unixepoch() / 86400 - 29`)))
+              .where(and(eq(visits.linkId, id), gte(visits.createdAt, startOfWindow)))
               .groupBy(day),
           ]);
           return {
