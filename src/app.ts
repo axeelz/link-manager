@@ -10,7 +10,7 @@ import { describeUserAgent, isHumanVisit, visitorLocation } from "./visits";
 
 const notFoundPage = await Bun.file(`${import.meta.dir}/../web/404.html`).text();
 
-const production = Bun.env.NODE_ENV === "production";
+export const production = Bun.env.NODE_ENV === "production";
 if (production && !Bun.env.PASSWORD) throw new Error("Missing PASSWORD environment variable");
 const PASSWORD = Bun.env.PASSWORD ?? "admin";
 
